@@ -1,0 +1,6 @@
+{
+  "name": "Velora Streetwear",
+  "description": "Premium luxury modern streetwear brand and full-stack e-commerce project featuring glassmorphism dashboards for buyers, sellers, and administrators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
