@@ -38,7 +38,7 @@ import { generateSalt, hashPassword } from './utils/security';
 
 export default function App() {
   // Navigation Router state
-  const [currentView, setCurrentView] = useState<string>('home');
+  const [currentView, setCurrentView] = useState<string>('login');
   const [currentSubSection, setCurrentSubSection] = useState<string>('overview'); // For dashboards internally
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
 
@@ -112,11 +112,7 @@ export default function App() {
   });
 
   // Current session values
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    // Start session as our Buyer role Farrel to showcase functionality immediately!
-    const defaultUser = INITIAL_USERS.find(u => u.role === 'buyer');
-    return defaultUser || null;
-  });
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   // Auxiliary checkout attributes
   const [checkoutDiscount, setCheckoutDiscount] = useState<number>(0);
@@ -704,129 +700,147 @@ export default function App() {
       />
 
       <main className="pb-16 transition-opacity duration-300">
-        {currentView === 'home' && (
-          <Home
-            setCurrentView={setCurrentView}
-            categories={categories}
-            products={products}
-            setSelectedProductId={setSelectedProductId}
-          />
-        )}
-
-        {currentView === 'shop' && (
-          <Shop
-            setCurrentView={setCurrentView}
-            categories={categories}
-            products={products}
-            setSelectedProductId={setSelectedProductId}
-          />
-        )}
-
-        {currentView === 'product-detail' && selectedProductId !== null && (
-          <ProductDetail
-            productId={selectedProductId}
-            products={products}
-            categories={categories}
-            reviews={reviews}
-            users={users}
-            onBackToShop={() => setCurrentView('shop')}
-            onAddToCart={handleAddToCart}
-            onAddReview={handleAddReview}
-            currentUser={currentUser}
-          />
-        )}
-
-        {currentView === 'cart' && (
-          <Cart
-            cart={cart}
-            products={products}
-            onUpdateQuantity={handleUpdateCartQuantity}
-            onRemoveItem={handleRemoveCartItem}
-            onProceedToCheckout={handleProceedToCheckout}
-            setCurrentView={setCurrentView}
-          />
-        )}
-
-        {currentView === 'checkout' && (
-          <Checkout
-            cart={cart}
-            products={products}
-            currentUser={currentUser}
-            discountAmount={checkoutDiscount}
-            promoCode={checkoutPromoCode}
-            onSubmitCheckout={handleSubmitCheckout}
-            setCurrentView={setCurrentView}
-          />
-        )}
-
-        {currentView === 'about' && (
-          <About setCurrentView={setCurrentView} />
-        )}
-
-        {currentView === 'login' && (
+        {!currentUser ? (
           <Login
             onLogin={handleLogin}
             onRegister={handleRegister}
             setCurrentView={setCurrentView}
           />
-        )}
+        ) : (
+          <>
+            {currentView === 'home' && (
+              <Home
+                setCurrentView={setCurrentView}
+                categories={categories}
+                products={products}
+                setSelectedProductId={setSelectedProductId}
+              />
+            )}
 
-        {/* Dashboard Sub-routing views */}
-        {currentView.startsWith('buyer-') && (
-          <BuyerDashboard
-            currentUser={currentUser}
-            orders={orders}
-            products={products}
-            wishlist={wishlist}
-            notifications={notifications}
-            emails={emails}
-            onReadEmail={(id) => setEmails(prev => prev.map(m => m.id === id ? { ...m, isRead: true } : m))}
-            autoSystemStatus={autoSystemStatus}
-            setAutoSystemStatus={setAutoSystemStatus}
-            onToggleWishlist={handleToggleWishlist}
-            onUploadReceipt={handleUploadReceipt}
-            onCancelUnpaidOrder={handleCancelUnpaidOrder}
-            onUpdateProfile={handleUpdateProfile}
-            onReadNotification={handleReadNotification}
-            onAddReview={handleAddReview}
-            currentSubSection={currentView.split('-')[1]}
-            setCurrentSubSection={(sec) => setCurrentView(`buyer-${sec}`)}
-            setSelectedProductId={setSelectedProductId}
-            setCurrentView={setCurrentView}
-          />
-        )}
+            {currentView === 'shop' && (
+              <Shop
+                setCurrentView={setCurrentView}
+                categories={categories}
+                products={products}
+                setSelectedProductId={setSelectedProductId}
+              />
+            )}
 
-        {currentView === 'seller-dashboard' && (
-          <SellerDashboard
-            currentUser={currentUser}
-            products={products}
-            orders={orders}
-            categories={categories}
-            onCreateProduct={handleCreateProduct}
-            onUpdateStock={handleUpdateStock}
-            onDeleteProduct={handleDeleteProduct}
-            onVerifyPayment={handleVerifyPayment}
-            onShipOrder={handleShipOrder}
-            setCurrentView={setCurrentView}
-          />
-        )}
+            {currentView === 'product-detail' && selectedProductId !== null && (
+              <ProductDetail
+                productId={selectedProductId}
+                products={products}
+                categories={categories}
+                reviews={reviews}
+                users={users}
+                onBackToShop={() => setCurrentView('shop')}
+                onAddToCart={handleAddToCart}
+                onAddReview={handleAddReview}
+                currentUser={currentUser}
+              />
+            )}
 
-        {currentView === 'admin-dashboard' && (
-          <AdminDashboard
-            currentUser={currentUser}
-            users={users}
-            products={products}
-            orders={orders}
-            categories={categories}
-            reviews={reviews}
-            notifications={notifications}
-            wishlist={wishlist}
-            onToggleUserStatus={handleToggleUserStatus}
-            onApproveSeller={handleApproveSeller}
-            onCreateCategory={handleCreateCategory}
-            onDeleteCategory={handleDeleteCategory}
-            setCurrentView={setCurrentView}
-          />
+            {currentView === 'cart' && (
+              <Cart
+                cart={cart}
+                products={products}
+                onUpdateQuantity={handleUpdateCartQuantity}
+                onRemoveItem={handleRemoveCartItem}
+                onProceedToCheckout={handleProceedToCheckout}
+                setCurrentView={setCurrentView}
+              />
+            )}
+
+            {currentView === 'checkout' && (
+              <Checkout
+                cart={cart}
+                products={products}
+                currentUser={currentUser}
+                discountAmount={checkoutDiscount}
+                promoCode={checkoutPromoCode}
+                onSubmitCheckout={handleSubmitCheckout}
+                setCurrentView={setCurrentView}
+              />
+            )}
+
+            {currentView === 'about' && (
+              <About setCurrentView={setCurrentView} />
+            )}
+
+            {currentView === 'login' && (
+              <div className="text-center py-32 font-sans bg-[#0A0A0A] text-white">
+                <p className="text-[#c19a6b] text-[10px] font-black tracking-[0.3em] uppercase mb-1">SECURE ACCESS GRANTED</p>
+                <h3 className="text-xl font-black uppercase tracking-widest text-white mb-4">You are authorized as {currentUser.name}</h3>
+                <p className="text-zinc-500 text-xs max-w-md mx-auto mb-8 font-light">
+                  Anda telah masuk menggunakan peran resmi. Untuk menguji coba peran lain, silakan klik tombol keluar di bawah ini lalu pilih peran baru di panel masuk.
+                </p>
+                <button 
+                  onClick={() => { setCurrentUser(null); setCurrentView('login'); }}
+                  className="px-8 py-3.5 bg-white text-black text-xs font-black tracking-widest uppercase hover:bg-zinc-200 transition-all rounded-sm cursor-pointer shadow-lg"
+                >
+                  LOG OUT / SWITCH ACCOUNT
+                </button>
+              </div>
+            )}
+
+            {/* Dashboard Sub-routing views */}
+            {currentView.startsWith('buyer-') && (
+              <BuyerDashboard
+                currentUser={currentUser}
+                orders={orders}
+                products={products}
+                wishlist={wishlist}
+                notifications={notifications}
+                emails={emails}
+                onReadEmail={(id) => setEmails(prev => prev.map(m => m.id === id ? { ...m, isRead: true } : m))}
+                autoSystemStatus={autoSystemStatus}
+                setAutoSystemStatus={setAutoSystemStatus}
+                onToggleWishlist={handleToggleWishlist}
+                onUploadReceipt={handleUploadReceipt}
+                onCancelUnpaidOrder={handleCancelUnpaidOrder}
+                onUpdateProfile={handleUpdateProfile}
+                onReadNotification={handleReadNotification}
+                onAddReview={handleAddReview}
+                currentSubSection={currentView.split('-')[1]}
+                setCurrentSubSection={(sec) => setCurrentView(`buyer-${sec}`)}
+                setSelectedProductId={setSelectedProductId}
+                setCurrentView={setCurrentView}
+              />
+            )}
+
+            {currentView === 'seller-dashboard' && (
+              <SellerDashboard
+                currentUser={currentUser}
+                products={products}
+                orders={orders}
+                categories={categories}
+                onCreateProduct={handleCreateProduct}
+                onUpdateStock={handleUpdateStock}
+                onDeleteProduct={handleDeleteProduct}
+                onVerifyPayment={handleVerifyPayment}
+                onShipOrder={handleShipOrder}
+                setCurrentView={setCurrentView}
+              />
+            )}
+
+            {currentView === 'admin-dashboard' && (
+              <AdminDashboard
+                currentUser={currentUser}
+                users={users}
+                products={products}
+                orders={orders}
+                categories={categories}
+                reviews={reviews}
+                notifications={notifications}
+                wishlist={wishlist}
+                onToggleUserStatus={handleToggleUserStatus}
+                onApproveSeller={handleApproveSeller}
+                onCreateCategory={handleCreateCategory}
+                onDeleteCategory={handleDeleteCategory}
+                setCurrentView={setCurrentView}
+              />
+            )}
+          </>
         )}
       </main>
 

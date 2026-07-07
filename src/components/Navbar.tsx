@@ -29,19 +29,15 @@ export default function Navbar({
   const handleRoleChange = (userId: number | null) => {
     if (userId === null) {
       setCurrentUser(null);
-      setCurrentView('home');
+      setCurrentView('login');
     } else {
       const selected = usersList.find(u => u.id === userId);
       if (selected) {
-        setCurrentUser(selected);
-        // Direct roles to their corresponding view default templates
-        if (selected.role === 'admin') {
-          setCurrentView('admin-dashboard');
-        } else if (selected.role === 'seller') {
-          setCurrentView('seller-dashboard');
-        } else {
-          setCurrentView('home');
-        }
+        // Enforce secure login first: set credentials to preselect, log out, and force login page
+        setCurrentUser(null);
+        setCurrentView('login');
+        localStorage.setItem('velora_preselect_role', selected.role);
+        localStorage.setItem('velora_preselect_email', selected.email);
       }
     }
     setShowRoleSelector(false);
@@ -54,7 +50,15 @@ export default function Navbar({
         <div className="flex justify-between items-center h-20">
           
           {/* Brand Logo - Styled as minimalist luxury brand */}
-          <div className="flex items-center cursor-pointer" onClick={() => { setCurrentView('home'); setSelectedProductId(null); }}>
+          <div 
+            className="flex items-center cursor-pointer" 
+            onClick={() => { 
+              if (currentUser) {
+                setCurrentView('home'); 
+                setSelectedProductId(null); 
+              }
+            }}
+          >
             <span className="font-sans text-xl sm:text-2xl font-black tracking-[0.25em] text-white">
               VELORA
               <span className="text-sm font-light tracking-[0.1em] text-zinc-500 block -mt-1 uppercase">STREETWEAR</span>
@@ -62,78 +66,87 @@ export default function Navbar({
           </div>
 
           {/* Core Navigation Links */}
-          <nav className="hidden md:flex space-x-10 text-sm font-medium tracking-widest uppercase">
-            <button
-              onClick={() => { setCurrentView('home'); setSelectedProductId(null); }}
-              className={`transition-colors py-2 ${currentView === 'home' ? 'text-white border-b border-white' : 'text-zinc-400 hover:text-white'}`}
-            >
-              HOME
-            </button>
-            <button
-              onClick={() => { setCurrentView('shop'); setSelectedProductId(null); }}
-              className={`transition-colors py-2 ${currentView === 'shop' ? 'text-white border-b border-white' : 'text-zinc-400 hover:text-white'}`}
-            >
-              SHOP
-            </button>
-            <button
-              onClick={() => { setCurrentView('about'); setSelectedProductId(null); }}
-              className={`transition-colors py-2 ${currentView === 'about' ? 'text-white border-b border-white' : 'text-zinc-400 hover:text-white'}`}
-            >
-              ABOUT
-            </button>
-          </nav>
+          {currentUser && (
+            <nav className="hidden md:flex space-x-10 text-sm font-medium tracking-widest uppercase">
+              <button
+                onClick={() => { setCurrentView('home'); setSelectedProductId(null); }}
+                className={`transition-colors py-2 ${currentView === 'home' ? 'text-white border-b border-white' : 'text-zinc-400 hover:text-white'}`}
+              >
+                HOME
+              </button>
+              <button
+                onClick={() => { setCurrentView('shop'); setSelectedProductId(null); }}
+                className={`transition-colors py-2 ${currentView === 'shop' ? 'text-white border-b border-white' : 'text-zinc-400 hover:text-white'}`}
+              >
+                SHOP
+              </button>
+              <button
+                onClick={() => { setCurrentView('about'); setSelectedProductId(null); }}
+                className={`transition-colors py-2 ${currentView === 'about' ? 'text-white border-b border-white' : 'text-zinc-400 hover:text-white'}`}
+              >
+                ABOUT
+              </button>
+            </nav>
+          )}
 
           {/* Action Tools */}
           <div className="flex items-center space-x-4 sm:space-x-6">
             
             {/* Quick Multi-role Showcase Switcher */}
-            <div className="relative">
-              <button
-                id="role-showcase-btn"
-                onClick={() => setShowRoleSelector(!showRoleSelector)}
-                className="flex items-center space-x-1.5 px-3 py-1.5 border border-[#c19a6b]/40 rounded-full bg-[#141414] text-xs font-semibold text-[#c19a6b] tracking-wider uppercase hover:bg-[#c19a6b]/10 transition-all cursor-pointer"
-              >
-                <Layout className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Role: {currentUser ? currentUser.role : 'Guest'}</span>
-              </button>
+            {currentUser ? (
+              <div className="relative">
+                <button
+                  id="role-showcase-btn"
+                  onClick={() => setShowRoleSelector(!showRoleSelector)}
+                  className="flex items-center space-x-1.5 px-3 py-1.5 border border-[#c19a6b]/40 rounded-full bg-[#141414] text-xs font-semibold text-[#c19a6b] tracking-wider uppercase hover:bg-[#c19a6b]/10 transition-all cursor-pointer"
+                >
+                  <Layout className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Role: {currentUser.role}</span>
+                </button>
 
-              {showRoleSelector && (
-                <div id="role-showcase-drop" className="absolute right-0 mt-3 w-72 origin-top-right rounded-lg bg-[#121212] border border-white/10 p-2 shadow-2xl focus:outline-none z-50">
-                  <div className="px-4 py-2 border-b border-white/5">
-                    <p className="text-[10px] font-semibold tracking-widest text-[#c19a6b] uppercase">UAS DEMO PANEL</p>
-                    <p className="text-xs text-zinc-400 font-medium mt-0.5">Switch profiles to view distinct roles:</p>
-                  </div>
-                  <div className="py-1 space-y-1">
-                    <button
-                      onClick={() => handleRoleChange(null)}
-                      className={`w-full flex items-center justify-between px-3 py-2 text-left rounded text-xs transition-colors ${!currentUser ? 'bg-white/10 text-white font-semibold' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}
-                    >
-                      <span>1. Guest User (Public View)</span>
-                      <span className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">Guest</span>
-                    </button>
-                    {usersList.map((usr) => (
+                {showRoleSelector && (
+                  <div id="role-showcase-drop" className="absolute right-0 mt-3 w-72 origin-top-right rounded-lg bg-[#121212] border border-white/10 p-2 shadow-2xl focus:outline-none z-50">
+                    <div className="px-4 py-2 border-b border-white/5">
+                      <p className="text-[10px] font-semibold tracking-widest text-[#c19a6b] uppercase">UAS DEMO PANEL</p>
+                      <p className="text-xs text-zinc-400 font-medium mt-0.5">Switch profiles to view distinct roles:</p>
+                    </div>
+                    <div className="py-1 space-y-1">
                       <button
-                        key={usr.id}
-                        onClick={() => handleRoleChange(usr.id)}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-left rounded text-xs transition-colors ${currentUser?.id === usr.id ? 'bg-white/10 text-white font-semibold' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}
+                        onClick={() => handleRoleChange(null)}
+                        className={`w-full flex items-center justify-between px-3 py-2 text-left rounded text-xs transition-colors ${!currentUser ? 'bg-white/10 text-white font-semibold' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}
                       >
-                        <div className="truncate pr-2">
-                          <p className="font-medium">{usr.name}</p>
-                          <p className="text-[9px] text-zinc-500 truncate">{usr.email}</p>
-                        </div>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold tracking-wider ${
-                          usr.role === 'admin' ? 'bg-purple-900/40 text-purple-300' :
-                          usr.role === 'seller' ? 'bg-amber-900/40 text-amber-300' :
-                          'bg-blue-900/40 text-blue-300'
-                        }`}>
-                          {usr.role}
-                        </span>
+                        <span>1. Guest User (Log Out)</span>
+                        <span className="text-[10px] bg-zinc-800 text-zinc-400 px-1.5 py-0.5 rounded">Exit</span>
                       </button>
-                    ))}
+                      {usersList.map((usr) => (
+                        <button
+                          key={usr.id}
+                          onClick={() => handleRoleChange(usr.id)}
+                          className={`w-full flex items-center justify-between px-3 py-2 text-left rounded text-xs transition-colors ${currentUser?.id === usr.id ? 'bg-white/10 text-white font-semibold' : 'text-zinc-400 hover:bg-white/5 hover:text-white'}`}
+                        >
+                          <div className="truncate pr-2">
+                            <p className="font-medium">{usr.name}</p>
+                            <p className="text-[9px] text-zinc-500 truncate">{usr.email}</p>
+                          </div>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold tracking-wider ${
+                            usr.role === 'admin' ? 'bg-purple-900/40 text-purple-300' :
+                            usr.role === 'seller' ? 'bg-amber-900/40 text-amber-300' :
+                            'bg-blue-900/40 text-blue-300'
+                          }`}>
+                            {usr.role}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-950/20 border border-amber-800/40 text-[#c19a6b] font-mono text-[9px] uppercase font-bold tracking-wider animate-pulse">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#c19a6b] block" />
+                Secure Gateway
+              </div>
+            )}
 
             {/* Notification trigger -> ONLY if user is buyer */}
             {currentUser && currentUser.role === 'buyer' && (

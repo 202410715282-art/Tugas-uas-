@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, EyeOff, Lock, Mail, User, Layout, HelpCircle } from 'lucide-react';
 import { User as UserType } from '../types';
 
@@ -21,6 +21,21 @@ export default function Login({
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errorStatus, setErrorStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    const preselectRole = localStorage.getItem('velora_preselect_role');
+    const preselectEmail = localStorage.getItem('velora_preselect_email');
+    if (preselectRole) {
+      setRole(preselectRole as 'buyer' | 'seller' | 'admin');
+      localStorage.removeItem('velora_preselect_role');
+    }
+    if (preselectEmail) {
+      setEmail(preselectEmail);
+      localStorage.removeItem('velora_preselect_email');
+    } else {
+      setEmail('farrel.adrnsyh15@gmail.com');
+    }
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
